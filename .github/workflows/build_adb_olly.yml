@@ -1,0 +1,54 @@
+name: Build libadb.so (nmeum/android-tools)
+
+on:
+  workflow_dispatch:
+  # push:
+  #   branches: [main]
+  #   paths:
+  #     - '.github/workflows/build-adb-only.yml'
+  #     - '.github/scripts/build-android-adb.sh'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ANDROID_API_LEVEL: '30'
+  ANDROID_NDK_VERSION: '29.0.14206865'
+
+jobs:
+  build-adb:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Android SDK / NDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'ndk;${{ env.ANDROID_NDK_VERSION }}'
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build pkg-config patch xz-utils git curl unzip file
+
+      - name: Build adb (Android arm64)
+        run: bash .github/scripts/build-android-adb.sh
+
+      - name: Verify libadb.so
+        run: |
+          test -f out/libadb.so
+          file out/libadb.so
+          ls -lh out/
+
+      - name: Upload libadb.so
+        uses: actions/upload-artifact@v7
+        with:
+          name: adb-android-arm64
+          path: out/libadb.so
+          if-no-files-found: error
