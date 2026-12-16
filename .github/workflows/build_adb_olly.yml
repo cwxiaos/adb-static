@@ -7,7 +7,44 @@ on:
         description: 'Target Android API Level'
         required: false
         default: '30'
+      android_ndk_version:
+        description: 'Android NDK version'
+        required: false
+        default: '29.0.14206865'
+      android_tools_version:
+        description: 'nmeum/android-tools version'
+        required: false
+        default: '37.0.1'
+      termux_patches_commit:
+        description: 'Termux patches commit or branch (e.g. master)'
+        required: false
+        default: '70c84082251d8aaec08bdc5be326535622dea697'
+      brotli_version:
+        description: 'brotli version'
+        required: false
+        default: '1.1.0'
+      lz4_version:
+        description: 'lz4 version'
+        required: false
+        default: '1.10.0'
+      zstd_version:
+        description: 'zstd version'
+        required: false
+        default: '1.5.7'
+      pcre2_version:
+        description: 'pcre2 version'
+        required: false
+        default: '10.44'
+      protobuf_tag:
+        description: 'protobuf tag (keep 21.x to avoid abseil dep)'
+        required: false
+        default: '21.12'
+      gtest_version:
+        description: 'googletest version (for gtest_prod.h)'
+        required: false
+        default: '1.14.0'
   push:
+    branches: [master]
     branches: [main]
     paths:
       - '.github/workflows/build-adb.yml'
@@ -22,8 +59,15 @@ concurrency:
 
 env:
   ANDROID_API_LEVEL: ${{ inputs.android_api_level || '30' }}
-  # Pin NDK version to prevent runner updates from changing build artifacts.
-  ANDROID_NDK_VERSION: '29.0.14206865'
+  ANDROID_NDK_VERSION: ${{ inputs.android_ndk_version || '29.0.14206865' }}
+  ANDROID_TOOLS_VERSION: ${{ inputs.android_tools_version || '37.0.1' }}
+  TERMUX_PATCHES_COMMIT: ${{ inputs.termux_patches_commit || '70c84082251d8aaec08bdc5be326535622dea697' }}
+  BROTLI_VERSION: ${{ inputs.brotli_version || '1.1.0' }}
+  LZ4_VERSION: ${{ inputs.lz4_version || '1.10.0' }}
+  ZSTD_VERSION: ${{ inputs.zstd_version || '1.5.7' }}
+  PCRE2_VERSION: ${{ inputs.pcre2_version || '10.44' }}
+  PROTOBUF_TAG: ${{ inputs.protobuf_tag || '21.12' }}
+  GTEST_VERSION: ${{ inputs.gtest_version || '1.14.0' }}
 
 jobs:
   build-adb:
@@ -49,6 +93,6 @@ jobs:
       - name: Upload libadb.so and build info
         uses: actions/upload-artifact@v7
         with:
-          name: adb-android-arm64-api${{ env.ANDROID_API_LEVEL }}
+          name: adb-${{ env.ANDROID_TOOLS_VERSION }}-android-arm64-api${{ env.ANDROID_API_LEVEL }}
           path: out/
           if-no-files-found: error
