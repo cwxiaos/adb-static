@@ -45,7 +45,8 @@ on:
         default: '1.14.0'
   push:
     branches: [master]
-    branches: [main]
+    # Add a placeholder
+    # branches: [main]
     paths:
       - '.github/workflows/build-adb.yml'
       - '.github/scripts/build-android-adb.sh'
