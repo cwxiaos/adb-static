@@ -2,6 +2,10 @@
 
 Cross-compiles a standalone Android `arm64-v8a` `adb` binary (packaged as `libadb.so`) from `nmeum/android-tools` with Termux's Android compatibility patches via GitHub Actions. All third-party dependencies are statically linked; the resulting binary depends only on Android system libraries (`libc`, `libm`, `libdl`, `libz`, etc.).
 
+# Why
+
+I just need to run some adb commands locally, and there are some standalone adb build but they are really old, and somehow I need to embed it into and apk(I know termux is great to use) then execute it inside the same process.
+
 ## Usage
 
 1. Open the **Actions** tab in this repository.
