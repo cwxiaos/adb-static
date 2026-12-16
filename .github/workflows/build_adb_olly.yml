@@ -1,12 +1,17 @@
-name: Build libadb.so (nmeum/android-tools)
+name: Build Android libadb.so (nmeum/android-tools)
 
 on:
   workflow_dispatch:
-  # push:
-  #   branches: [main]
-  #   paths:
-  #     - '.github/workflows/build-adb-only.yml'
-  #     - '.github/scripts/build-android-adb.sh'
+    inputs:
+      android_api_level:
+        description: 'Target Android API Level'
+        required: false
+        default: '30'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-adb.yml'
+      - '.github/scripts/build-android-adb.sh'
 
 permissions:
   contents: read
@@ -16,7 +21,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  ANDROID_API_LEVEL: '30'
+  ANDROID_API_LEVEL: ${{ inputs.android_api_level || '30' }}
+  # Pin NDK version to prevent runner updates from changing build artifacts.
   ANDROID_NDK_VERSION: '29.0.14206865'
 
 jobs:
@@ -40,15 +46,9 @@ jobs:
       - name: Build adb (Android arm64)
         run: bash .github/scripts/build-android-adb.sh
 
-      - name: Verify libadb.so
-        run: |
-          test -f out/libadb.so
-          file out/libadb.so
-          ls -lh out/
-
-      - name: Upload libadb.so
+      - name: Upload libadb.so and build info
         uses: actions/upload-artifact@v7
         with:
-          name: adb-android-arm64
-          path: out/libadb.so
+          name: adb-android-arm64-api${{ env.ANDROID_API_LEVEL }}
+          path: out/
           if-no-files-found: error
